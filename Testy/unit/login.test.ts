@@ -222,4 +222,41 @@ describe("POST /api/login", () => {
     // No authentication cookie should be issued
     expect(response.headers["set-cookie"]).toBeUndefined();
   });
+
+  // TEST 5: Incorrect password multiple times
+  it("should reject login after 5 failed attempts", async () => {
+    
+    for(let i = 0; i < 4; i++)
+    {
+      const response = await request(app)
+        .post("/api/login")
+        .send({
+          username,
+          password: "WrongPassword123!",
+        });
+
+      expect(response.status).toBe(400);
+
+      expect(response.body).toEqual({
+        error: "Invalid username or password",
+      });
+
+      // No authentication cookie should be issued
+      expect(response.headers["set-cookie"]).toBeUndefined();
+    }
+
+    //Rejected outright
+    const response = await request(app)
+        .post("/api/login")
+        .send({
+          username,
+          password: "Whatever",
+        });
+
+      expect(response.status).toBe(429);
+
+      expect(response.body).toEqual({
+        error: "Too many failed login attempts. Try again later.",
+      });
+  });
 });

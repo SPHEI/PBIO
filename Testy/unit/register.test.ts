@@ -192,4 +192,31 @@ describe("POST /api/register", () => {
     // Existing user must not be overwritten
     expect(mocks.create).not.toHaveBeenCalled();
   });
+
+  // TEST 7: Password too common
+  it("should reject registration when password is in list", async () => {
+    const username = "existinguser@example.com";
+
+    // Simulate an existing database user
+    mocks.findUnique.mockResolvedValue({
+      id: 456,
+      username,
+      password: "existing_hashed_password",
+    });
+
+    const response = await request(app)
+      .post("/api/register")
+      .send({
+        username,
+        password: "megapussy",
+      });
+
+    expect(response.status).toBe(400);
+
+    expect(response.body).toEqual({
+      error: "Password is too common or contains a common phrase.",
+    });
+    
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
 });

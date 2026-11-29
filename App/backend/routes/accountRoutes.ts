@@ -11,6 +11,9 @@ const common_passwords = "backend/common-passwords.txt";
 const router = Router();
 const ACCESS_TTL_MS = 15 * 60 * 1000;
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const LOGIN_FAILURE_LIMIT = 5;
+const LOGIN_FAILURE_WINDOW_MS = 30 * 1000;
+const loginFailures = new Map<string, { count: number; resetAt: number }>();
 const refreshHash = (token: string) => createHash('sha256').update(token).digest('hex');
 const issueAccessToken = (user: { id: string; username: string; admin: boolean }) =>
   jwt.sign({ userId: user.id, username: user.username, admin: user.admin }, process.env.JWT_SECRET || 'fallback_secret_key', { expiresIn: '15m' });
@@ -46,6 +49,30 @@ const validatePassword = (password: string): string | null => {
 
 const isValidEmail = (email: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+// Track failures per client and account so one user's mistakes don't lock out others.
+const loginAttemptKey = (req: Request, username: string): string =>
+  `${req.ip ?? req.socket.remoteAddress ?? 'unknown'}:${username.trim().toLowerCase()}`;
+
+const rejectLoginAttempt = (key: string, res: Response): boolean => {
+  const now = Date.now();
+  const attempt = loginFailures.get(key);
+  if (!attempt || attempt.resetAt <= now) return false;
+  if (attempt.count < LOGIN_FAILURE_LIMIT) return false;
+  res.set('Retry-After', String(Math.ceil((attempt.resetAt - now) / 1000)));
+  res.status(429).json({ error: 'Too many failed login attempts. Try again later.' });
+  return true;
+};
+
+const recordLoginFailure = (key: string): void => {
+  const now = Date.now();
+  const attempt = loginFailures.get(key);
+  if (!attempt || attempt.resetAt <= now) {
+    loginFailures.set(key, { count: 1, resetAt: now + LOGIN_FAILURE_WINDOW_MS });
+  } else {
+    attempt.count += 1;
+  }
+};
 
 // 1. POST: Create a new user (Sign Up) with password hashing
 router.post('/register', async (req: Request, res: Response) => {
@@ -103,9 +130,12 @@ router.post('/login', async (req: Request, res: Response) => {
   try {
     const { username, password } = req.body;
 
-    if (!username || !password) {
+    if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ error: 'Username and password are required' });
     }
+
+    const attemptKey = loginAttemptKey(req, username);
+    if (rejectLoginAttempt(attemptKey, res)) return;
 
     // Find user by username
     const user = await prisma.user.findUnique({
@@ -113,6 +143,7 @@ router.post('/login', async (req: Request, res: Response) => {
     });
 
     if (!user) {
+      recordLoginFailure(attemptKey);
       return res.status(400).json({ error: 'Invalid username or password' });
     }
 
@@ -120,8 +151,11 @@ router.post('/login', async (req: Request, res: Response) => {
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
+      recordLoginFailure(attemptKey);
       return res.status(400).json({ error: 'Invalid username or password' });
     }
+
+    loginFailures.delete(attemptKey);
 
     const token = issueAccessToken(user);
     const refreshToken = randomBytes(48).toString('hex');
