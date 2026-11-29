@@ -20,20 +20,8 @@ export function Register({ setCurrentView }: RegisterProps) {
     }
 
     // Password validation rules
-    if (password.length < 6) {
-      setRegStatus('Error: Password must be at least 6 characters long');
-      return;
-    }
-    if (!/[A-Z]/.test(password)) {
-      setRegStatus('Error: Password must contain at least 1 uppercase letter');
-      return;
-    }
-    if (!/[0-9]/.test(password)) {
-      setRegStatus('Error: Password must contain at least 1 number');
-      return;
-    }
-    if (!/[^A-Za-z0-9]/.test(password)) {
-      setRegStatus('Error: Password must contain at least 1 special symbol');
+    if (password.length < 8) {
+      setRegStatus('Error: Password must be at least 8 characters long');
       return;
     }
     if (password !== repassword) {

@@ -110,7 +110,7 @@ describe("User everything integration", () => {
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
     });
     const username = `testuser_${Date.now()}@example.com`;
-    const password = "StrongPassword123!";
+    const password = "VMAKJNRGTBALJRRGTNBIAORYANKL";
 
     const registration = await request(app).post("/api/register").send({ username, password });
     expect(registration.status).toBe(201);
@@ -190,16 +190,16 @@ describe("User everything integration", () => {
 
     const change = await request(app)
     .put("/api/password")
-    .send({oldPassword: "StrongPassword123!", newPassword: "NewPassword123!"})
+    .send({oldPassword: "VMAKJNRGTBALJRRGTNBIAORYANKL", newPassword: "ANREYTOLARIPNYIORABNYARIYNB"})
     .set("Cookie", cookie);
     expect(change.status, JSON.stringify(change.body)).toBe(200);
 
-    expect(await bcrypt.compare("NewPassword123!", mocks.users[1].password)).toBe(true);
+    expect(await bcrypt.compare("ANREYTOLARIPNYIORABNYARIYNB", mocks.users[1].password)).toBe(true);
     
 
     const login2 = await request(app)
       .post("/api/login")
-      .send({ username, password: "NewPassword123!" });
+      .send({ username, password: "ANREYTOLARIPNYIORABNYARIYNB" });
     expect(login2.status, JSON.stringify(login2.body)).toBe(200);
 
     const cookie2 = login.headers["set-cookie"];
@@ -207,7 +207,7 @@ describe("User everything integration", () => {
     const response = await request(app)
         .delete("/api/account")
         .set("Cookie", cookie2 )
-        .send({ password: "NewPassword123!"});
+        .send({ password: "ANREYTOLARIPNYIORABNYARIYNB"});
 
     expect(response.status, JSON.stringify(response.body)).toBe(200);
     expect(response.body).toEqual({

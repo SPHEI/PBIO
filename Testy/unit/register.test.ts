@@ -44,7 +44,7 @@ describe("POST /api/register", () => {
   // TEST 1: Successful registration
   it("should register a user and send the correct data to Prisma", async () => {
     const username = `testuser_${Date.now()}@example.com`;
-    const password = "StrongPassword123!";
+    const password = "ANREYTOLARIPNYIORABNYARIYNB";
 
     const response = await request(app)
       .post("/api/register")
@@ -93,7 +93,7 @@ describe("POST /api/register", () => {
     const response = await request(app)
       .post("/api/register")
       .send({
-        password: "StrongPassword123!",
+        password: "ANREYTOLARIPNYIORABNYARIYNB",
       });
 
     expect(response.status).toBe(400);
@@ -111,7 +111,7 @@ describe("POST /api/register", () => {
   it("should reject registration when username is not a valid email address", async () => {
     const response = await request(app)
       .post("/api/register")
-      .send({ username: "not-an-email", password: "StrongPassword123!" });
+      .send({ username: "not-an-email", password: "ANREYTOLARIPNYIORABNYARIYNB" });
 
     expect(response.status).toBe(400);
     expect(response.body).toEqual({
@@ -173,7 +173,7 @@ describe("POST /api/register", () => {
       .post("/api/register")
       .send({
         username,
-        password: "StrongPassword123!",
+        password: "ANREYTOLARIPNYIORABNYARIYNB",
       });
 
     expect(response.status).toBe(400);

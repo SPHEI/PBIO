@@ -11,6 +11,7 @@
 * Express 
 * SQLite
 * Prisma
+* Github Actions
 ## Opis
 Aplikacja webowa do monitorowania zysków oraz wydatków w celu lepszego budżetowania. Użytkownik będzie mógł zapisywać swoje zyski/wydatki, po czym sprawdzać swój balans oraz proste statystyki np. średni balans na miesiąc.
 
@@ -67,6 +68,8 @@ curl -X POST https://localhost:5000/api/register \
   -H "Content-Type: application/json" \
   -d '{"username": "user@example.com", "password": "mypassword"}'
 ```
+
+Przy rejestracji backend porównuje hasło z pierwszymi 3000 wpisów listy SecLists. Lista znajduje się w `App/backend/common-passwords.txt`, licencja zaś w  `App/backend/SECLists-LICENSE.txt`. 
 
 # Testowanie
 Projekt wykorzystuje **Vitest** oraz **Supertest**.

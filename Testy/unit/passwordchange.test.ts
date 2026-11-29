@@ -43,7 +43,7 @@ app.use("/api", accountRoutes);
 describe("PUT /api/password", () => {
   const username = "testuser@example.com";
   const oldPassword = "OldPassword123!";
-  const newPassword = "NewPassword456!";
+  const newPassword = "ANREYTOLARIPNYIORABNYARIYNB";
   const userId = 123;
 
   beforeEach(async () => {

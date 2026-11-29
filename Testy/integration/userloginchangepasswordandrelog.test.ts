@@ -132,16 +132,16 @@ describe("User password change integration", () => {
 
     const change = await request(app)
     .put("/api/password")
-    .send({oldPassword: "UserPassword123!", newPassword: "NewPassword123!"})
+    .send({oldPassword: "UserPassword123!", newPassword: "ANREYTOLARIPNYIORABNYARIYNB"})
     .set("Cookie", cookie);
     expect(change.status, JSON.stringify(change.body)).toBe(200);
 
-    expect(await bcrypt.compare("NewPassword123!", mocks.users[1].password)).toBe(true);
+    expect(await bcrypt.compare("ANREYTOLARIPNYIORABNYARIYNB", mocks.users[1].password)).toBe(true);
     
 
     const login2 = await request(app)
       .post("/api/login")
-      .send({ username: "regular-user@example.com", password: "NewPassword123!" });
+      .send({ username: "regular-user@example.com", password: "ANREYTOLARIPNYIORABNYARIYNB" });
     expect(login2.status, JSON.stringify(login2.body)).toBe(200);
 
     const cookie2 = login.headers["set-cookie"];

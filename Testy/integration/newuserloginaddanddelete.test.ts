@@ -110,7 +110,7 @@ describe("New user integration", () => {
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
     });
     const username = `testuser_${Date.now()}@example.com`;
-    const password = "StrongPassword123!";
+    const password = "VMAKJNRGTBALJRRGTNBIAORYANKL";
 
     const registration = await request(app).post("/api/register").send({ username, password });
     expect(registration.status).toBe(201);

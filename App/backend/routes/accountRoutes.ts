@@ -4,6 +4,9 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { createHash, randomBytes } from 'node:crypto';
 import { verifyToken, AuthRequest } from '../middleware/authMiddleware';
+import * as fs from "fs";
+
+const common_passwords = "backend/common-passwords.txt";
 
 const router = Router();
 const ACCESS_TTL_MS = 15 * 60 * 1000;
@@ -24,17 +27,19 @@ const clearAuthCookies = (res: Response) => {
 
 // Helper function to validate password strength
 const validatePassword = (password: string): string | null => {
-  if (password.length < 6) {
-    return 'Password must be at least 6 characters long';
+  if (password.length < 8) {
+    return 'Password must be at least 8 characters long';
   }
-  if (!/[A-Z]/.test(password)) {
-    return 'Password must contain at least 1 uppercase letter';
-  }
-  if (!/[0-9]/.test(password)) {
-    return 'Password must contain at least 1 number';
-  }
-  if (!/[^A-Za-z0-9]/.test(password)) {
-    return 'Password must contain at least 1 special symbol';
+  const content = fs.readFileSync(common_passwords, "utf-8");
+
+  const lines = content.split(/\r?\n/);
+
+  for (const [index, line] of lines.entries()) {
+      if(password.includes(line.trim()))
+      {
+        //console.log(index + " " + line.trim())
+        return 'Password is too common or contains a common phrase.'
+      }
   }
   return null;
 };

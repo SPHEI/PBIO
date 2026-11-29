@@ -180,11 +180,11 @@ describe("Admin everything integration", () => {
 
     const change = await request(app)
     .put("/api/password")
-    .send({oldPassword: adminPassword, newPassword: "NewPassword123!"})
+    .send({oldPassword: adminPassword, newPassword: "VMAKJNRGTBALJRRGTNBIAORYANKL"})
     .set("Cookie", cookie);
     expect(change.status, JSON.stringify(change.body)).toBe(200);
 
-    expect(await bcrypt.compare("NewPassword123!", mocks.users[0].password)).toBe(true);
+    expect(await bcrypt.compare("VMAKJNRGTBALJRRGTNBIAORYANKL", mocks.users[0].password)).toBe(true);
     
 
     const udelete = await request(app)
@@ -202,7 +202,7 @@ describe("Admin everything integration", () => {
 
     const login2 = await request(app)
       .post("/api/login")
-      .send({ username: "admin@example.com", password: "NewPassword123!" });
+      .send({ username: "admin@example.com", password: "VMAKJNRGTBALJRRGTNBIAORYANKL" });
     expect(login2.status, JSON.stringify(login2.body)).toBe(200);
 
     const cookie2 = login.headers["set-cookie"];
@@ -210,7 +210,7 @@ describe("Admin everything integration", () => {
     const response = await request(app)
         .delete("/api/account")
         .set("Cookie", cookie2 )
-        .send({ password: "NewPassword123!"});
+        .send({ password: "VMAKJNRGTBALJRRGTNBIAORYANKL"});
 
     expect(response.status, JSON.stringify(response.body)).toBe(200);
     expect(response.body).toEqual({
