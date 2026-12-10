@@ -55,10 +55,13 @@ jobs:
         run: npm install
 
       - name: Run linter
+        if: ${{ !cancelled() }}
         run: npm run lint_fix
 
       - name: Run audit
+        if: ${{ !cancelled() }}
         run: npm audit fix
 
       - name: Run tests
+        if: ${{ !cancelled() }}
         run: npm run tests
