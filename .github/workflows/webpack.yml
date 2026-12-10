@@ -52,7 +52,7 @@ jobs:
             localhost 127.0.0.1 ::1
 
       - name: Install dependencies
-        run: npm install
+        run: npm run install_all
 
       - name: Run linter
         if: ${{ !cancelled() }}
