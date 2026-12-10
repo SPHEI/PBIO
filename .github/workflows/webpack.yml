@@ -60,7 +60,7 @@ jobs:
 
       - name: Run audit
         if: ${{ !cancelled() }}
-        run: npm audit fix
+        run: npm run audit
 
       - name: Run tests
         if: ${{ !cancelled() }}
