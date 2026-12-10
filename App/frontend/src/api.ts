@@ -1,5 +1,23 @@
 let refreshInFlight: Promise<boolean> | null = null;
 
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export async function readJson(response: Response): Promise<unknown> {
+  const data: unknown = await response.json();
+  return data;
+}
+
+export function getStringProperty(value: unknown, key: string): string | undefined {
+  if (!isRecord(value) || typeof value[key] !== "string") return undefined;
+  return value[key];
+}
+
+export function getErrorMessage(value: unknown, fallback: string): string {
+  return getStringProperty(value, "error") ?? fallback;
+}
+
 async function refreshSession(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = fetch("/api/refresh", { method: "POST", credentials: "include" })

@@ -6,8 +6,9 @@ import { Register } from "./pages/Register";
 import { UsersDashboard } from "./pages/UsersDashboard";
 import { Entries } from "./pages/Entries";
 import { Account } from "./pages/Account";
+import { isRecord } from "./api";
 
-const originalFetch = window.fetch;
+const originalFetch = window.fetch.bind(window);
 
 window.fetch = async function (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   init.credentials = "include";
@@ -29,9 +30,14 @@ function App() {
   const [message, setMessage] = useState<string>("Loading...");
 
   useEffect(() => {
-    fetch("/api/health")
-      .then(res => res.json())
-      .then(data => setMessage(data.status))
+    void fetch("/api/health")
+      .then(async (res) => {
+        const data: unknown = await res.json();
+        if (!isRecord(data) || typeof data.status !== "string") {
+          throw new Error("Invalid health response");
+        }
+        setMessage(data.status);
+      })
       .catch(() => setMessage("Error connecting to backend"));
   }, []);
 

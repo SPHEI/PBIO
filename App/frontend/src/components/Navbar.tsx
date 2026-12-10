@@ -96,7 +96,7 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
           </button>
         )}
         {loggedIn && (
-          <button onClick={logout} style={navBtnStyle(false)}>
+          <button onClick={() => { void logout(); }} style={navBtnStyle(false)}>
             Logout
           </button>
         )}

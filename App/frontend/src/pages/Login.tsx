@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiFetch, getErrorMessage, getStringProperty, isRecord, readJson } from "../api";
 
 interface LoginProps {
   setCurrentView: (view: string) => void
@@ -14,20 +15,25 @@ export function Login({ setCurrentView }: LoginProps) {
     setLoginStatus("Logging in...");
 
     try {
-      const response = await fetch("/api/login", {
+      const response = await apiFetch("/api/login", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (response.ok) {
+        const loggedInUsername = getStringProperty(data, "username");
+        if (!isRecord(data) || loggedInUsername === undefined || typeof data.admin !== "boolean") {
+          setLoginStatus("Error: Invalid response from server");
+          return;
+        }
         setLoginStatus("Login successful!");
-        localStorage.setItem("username", data.username);
+        localStorage.setItem("username", loggedInUsername);
         if (data.admin === true) {
-          localStorage.setItem("admin", data.username);
+          localStorage.setItem("admin", loggedInUsername);
         }
         window.dispatchEvent(new Event("auth-change"));
         if (data.admin === true) {
@@ -38,11 +44,11 @@ export function Login({ setCurrentView }: LoginProps) {
         }
       }
       else {
-        setLoginStatus(`Error: ${data.error || "Invalid credentials"}`);
+        setLoginStatus(`Error: ${getErrorMessage(data, "Invalid credentials")}`);
       }
     }
     catch (err) {
-      setLoginStatus("Error connecting to server " + err);
+      setLoginStatus("Error connecting to server " + String(err));
     }
   };
 
@@ -60,7 +66,7 @@ export function Login({ setCurrentView }: LoginProps) {
   return (
     <div style={{ width: "100%", maxWidth: "400px", margin: "0 auto", color: "#f1f1f1" }}>
       <h2>Login</h2>
-      <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <form onSubmit={(e) => { void handleLogin(e); }} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         <input
           type="email"
           placeholder="Email address"

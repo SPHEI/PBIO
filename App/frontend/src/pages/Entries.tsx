@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { apiFetch } from "../api";
+import { apiFetch, getErrorMessage, isRecord, readJson } from "../api";
 
 interface Entry {
   id: string
@@ -11,6 +11,15 @@ interface Entry {
 
 interface EntriesProps {
   selectedUserId: string
+}
+
+function isEntry(value: unknown): value is Entry {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.name === "string"
+    && typeof value.amount === "number"
+    && typeof value.date === "string"
+    && typeof value.income === "boolean";
 }
 
 export function Entries({ selectedUserId }: EntriesProps) {
@@ -47,23 +56,27 @@ export function Entries({ selectedUserId }: EntriesProps) {
         credentials: "include",
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (response.ok) {
+        if (!Array.isArray(data) || !data.every(isEntry)) {
+          setStatus("Error: Invalid entries response");
+          return;
+        }
         setEntries(data);
       }
       else {
-        setStatus(`Error: ${data.error || "Failed to load entries"}`);
+        setStatus(`Error: ${getErrorMessage(data, "Failed to load entries")}`);
       }
     }
     catch (err) {
-      setStatus("Error connecting to server " + err);
+      setStatus("Error connecting to server " + String(err));
     }
   }, [selectedUserId]);
 
   // Fetch entries on load and when selected user changes
   useEffect(() => {
-    fetchEntries();
+    void fetchEntries();
   }, [fetchEntries]);
 
   // Handle adding an entry
@@ -93,7 +106,7 @@ export function Entries({ selectedUserId }: EntriesProps) {
         }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (response.ok) {
         setName("");
@@ -103,14 +116,14 @@ export function Entries({ selectedUserId }: EntriesProps) {
         setStatus("");
         setIsModalOpen(false);
 
-        fetchEntries();
+        void fetchEntries();
       }
       else {
-        setStatus(`Error: ${data.error || "Failed to add entry"}`);
+        setStatus(`Error: ${getErrorMessage(data, "Failed to add entry")}`);
       }
     }
     catch (err) {
-      setStatus("Error connecting to server " + err);
+      setStatus("Error connecting to server " + String(err));
     }
   };
 
@@ -129,15 +142,15 @@ export function Entries({ selectedUserId }: EntriesProps) {
       });
 
       if (response.ok) {
-        fetchEntries();
+        void fetchEntries();
       }
       else {
-        const data = await response.json();
-        alert(`Error: ${data.error || "Failed to delete entry"}`);
+        const data = await readJson(response);
+        alert(`Error: ${getErrorMessage(data, "Failed to delete entry")}`);
       }
     }
     catch (err) {
-      alert(`Error connecting to server\n${err}`);
+      alert(`Error connecting to server\n${String(err)}`);
     }
   };
 
@@ -381,7 +394,7 @@ export function Entries({ selectedUserId }: EntriesProps) {
             <h3 style={{ marginTop: 0 }}>Add New Entry</h3>
 
             <form
-              onSubmit={handleAddEntry}
+              onSubmit={(e) => { void handleAddEntry(e); }}
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -680,7 +693,7 @@ export function Entries({ selectedUserId }: EntriesProps) {
                     </div>
 
                     <button
-                      onClick={() => handleDeleteEntry(entry.id)}
+                      onClick={() => { void handleDeleteEntry(entry.id); }}
                       style={{
                         padding: "6px 12px",
                         background: "#dc3545",

@@ -1,13 +1,28 @@
 import { useState, useEffect } from "react";
-import { apiFetch } from "../api";
+import { apiFetch, getErrorMessage, isRecord, readJson } from "../api";
 
 interface UsersDashboardProps {
   setCurrentView: (view: string) => void
   setSelectedUserId: (id: string) => void
 }
 
+interface User {
+  id: string
+  username: string
+  createdAt: string
+  admin: boolean
+}
+
+function isUser(value: unknown): value is User {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.username === "string"
+    && typeof value.createdAt === "string"
+    && typeof value.admin === "boolean";
+}
+
 export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashboardProps) {
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const currentUsername = localStorage.getItem("username");
 
   const handleGetUsers = async () => {
@@ -16,21 +31,25 @@ export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashb
         method: "GET",
         credentials: "include",
       });
-      const data = await response.json();
+      const data = await readJson(response);
       if (response.ok) {
+        if (!Array.isArray(data) || !data.every(isUser)) {
+          alert("Invalid users response");
+          return;
+        }
         setUsers(data);
       }
       else {
-        alert(data.error || "An error occurred");
+        alert(getErrorMessage(data, "An error occurred"));
       }
     }
     catch (err) {
-      console.error("Error connecting to server", err);
+      console.error("Error connecting to server", String(err));
     }
   };
 
   useEffect(() => {
-    handleGetUsers();
+    void handleGetUsers();
   }, []);
 
   // Handle deleting a user
@@ -43,18 +62,18 @@ export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashb
         method: "DELETE",
         credentials: "include",
       });
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (response.ok) {
         alert("User deleted successfully");
-        handleGetUsers();
+        void handleGetUsers();
       }
       else {
-        alert(data.error || "Failed to delete user");
+        alert(getErrorMessage(data, "Failed to delete user"));
       }
     }
     catch (err) {
-      alert(`Error connecting to server\n ${err}`);
+      alert(`Error connecting to server\n ${String(err)}`);
     }
   };
 
@@ -68,7 +87,7 @@ export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashb
     <div>
       <h2>Stored Users Dashboard</h2>
       <button
-        onClick={handleGetUsers}
+        onClick={() => { void handleGetUsers(); }}
         style={{
           padding: "10px 15px",
           background: "#17A2B8",
@@ -125,7 +144,7 @@ export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashb
                     View User
                   </button>
                   <button
-                    onClick={() => handleDeleteUser(user.id, user.username)}
+                    onClick={() => { void handleDeleteUser(user.id, user.username); }}
                     style={{ padding: "6px 12px", background: "#DC3545", color: "white", border: "none", cursor: "pointer", borderRadius: "4px", fontSize: "0.85rem" }}
                   >
                     Delete User

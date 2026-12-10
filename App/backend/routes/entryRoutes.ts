@@ -3,31 +3,58 @@ import prisma from "../config/db";
 import { verifyToken, AuthRequest } from "../middleware/authMiddleware";
 
 const router = Router();
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 // 1. POST: Create a new entry
 router.post("/entries", verifyToken, async (req: AuthRequest, res: Response) => {
   try {
-    const { name, amount, date, income, targetUserId } = req.body;
+    const body: unknown = req.body;
+    if (!isRecord(body)) {
+      return res.status(400).json({ error: "Entry details are required" });
+    }
 
-    const amountFloat = parseFloat(amount);
+    const { name, amount, date, income, targetUserId } = body;
 
-    if (amount === undefined || isNaN(amountFloat)) {
+    if (typeof amount !== "string" && typeof amount !== "number") {
       return res.status(400).json({ error: "Amount is required" });
+    }
+    const amountFloat = typeof amount === "number" ? amount : parseFloat(amount);
+
+    if (isNaN(amountFloat)) {
+      return res.status(400).json({ error: "Amount is required" });
+    }
+    if (name !== undefined && name !== null && typeof name !== "string") {
+      return res.status(400).json({ error: "Entry name must be a string" });
+    }
+    if (income !== undefined && typeof income !== "boolean") {
+      return res.status(400).json({ error: "Income must be a boolean" });
+    }
+    if (date !== undefined && date !== null && typeof date !== "string" && typeof date !== "number") {
+      return res.status(400).json({ error: "Date must be a string or number" });
+    }
+    if (targetUserId !== undefined && targetUserId !== null && typeof targetUserId !== "string") {
+      return res.status(400).json({ error: "Target user ID must be a string" });
     }
 
     // Determine whose user_id to tie the entry to:
     // - If the requester is an admin and specified a targetUserId, use it.
     // - Otherwise, default to the currently logged-in user's ID.
-    let userIdToUse = req.user!.userId;
-    if (req.user!.admin && targetUserId) {
+    let userIdToUse = req.user!.userId as string;
+    if (req.user!.admin && typeof targetUserId === "string" && targetUserId) {
       userIdToUse = targetUserId;
+    }
+
+    const entryDate = date ? new Date(date) : undefined;
+    if (entryDate && isNaN(entryDate.getTime())) {
+      return res.status(400).json({ error: "Date is invalid" });
     }
 
     const newEntry = await prisma.entry.create({
       data: {
         name: name || "Transfer",
         amount: amountFloat,
-        date: date ? new Date(date) : undefined,
+        date: entryDate,
         income: income ?? false,
         user_id: userIdToUse,
       },
@@ -84,7 +111,7 @@ router.delete("/entries/:id", verifyToken, async (req: AuthRequest, res: Respons
 router.get("/entries", verifyToken, async (req: AuthRequest, res: Response) => {
   try {
     const requester = req.user!;
-    let userIdToFetch: string = requester.userId;
+    let userIdToFetch: string = requester.userId as string;
 
     // Safely check if the requester is an admin and a string query param was provided
     if (requester.admin && typeof req.query.userId === "string") {

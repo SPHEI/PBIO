@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiFetch, getErrorMessage, getStringProperty, readJson } from "../api";
 
 interface RegisterProps {
   setCurrentView: (view: string) => void
@@ -19,7 +20,6 @@ export function Register({ setCurrentView }: RegisterProps) {
       return;
     }
 
-    // Password validation rules
     if (password.length < 8) {
       setRegStatus("Error: Password must be at least 8 characters long");
       return;
@@ -32,16 +32,21 @@ export function Register({ setCurrentView }: RegisterProps) {
     setRegStatus("Registering...");
 
     try {
-      const response = await fetch("/api/register", {
+      const response = await apiFetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (response.ok) {
-        setRegStatus(`Success! User created with ID: ${data.userId}`);
+        const userId = getStringProperty(data, "userId");
+        if (userId === undefined) {
+          setRegStatus("Error: Invalid response from server");
+          return;
+        }
+        setRegStatus(`Success! User created with ID: ${userId}`);
         setUsername("");
         setPassword("");
         setRepassword("");
@@ -50,11 +55,11 @@ export function Register({ setCurrentView }: RegisterProps) {
         setCurrentView("login");
       }
       else {
-        setRegStatus(`Error: ${data.error}`);
+        setRegStatus(`Error: ${getErrorMessage(data, "Registration failed")}`);
       }
     }
     catch (err) {
-      setRegStatus("Error connecting to server " + err);
+      setRegStatus("Error connecting to server " + String(err));
     }
   };
 
@@ -72,7 +77,7 @@ export function Register({ setCurrentView }: RegisterProps) {
   return (
     <div style={{ width: "100%", maxWidth: "400px", margin: "0 auto", color: "#f1f1f1" }}>
       <h2>Register New User</h2>
-      <form noValidate onSubmit={handleRegister} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <form noValidate onSubmit={(e) => { void handleRegister(e); }} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         <input
           type="email"
           placeholder="Email address"

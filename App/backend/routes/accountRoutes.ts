@@ -17,6 +17,8 @@ const loginFailures = new Map<string, { count: number, resetAt: number }>();
 const refreshHash = (token: string) => createHash("sha256").update(token).digest("hex");
 const issueAccessToken = (user: { id: string, username: string, admin: boolean }) =>
   jwt.sign({ userId: user.id, username: user.username, admin: user.admin }, process.env.JWT_SECRET || "fallback_secret_key", { expiresIn: "15m" });
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 const setAuthCookies = (res: Response, accessToken: string, refreshToken: string) => {
   const secure = process.env.NODE_ENV === "production";
   res.cookie("token", accessToken, { httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: ACCESS_TTL_MS });
@@ -37,9 +39,8 @@ const validatePassword = (password: string): string | null => {
 
   const lines = content.split(/\r?\n/);
 
-  for (const [index, line] of lines.entries()) {
+  for (const line of lines) {
     if (password.includes(line.trim())) {
-      // console.log(index + " " + line.trim())
       return "Password is too common or contains a common phrase.";
     }
   }
@@ -77,13 +78,14 @@ const recordLoginFailure = (key: string): void => {
 // 1. POST: Create a new user (Sign Up) with password hashing
 router.post("/register", async (req: Request, res: Response) => {
   try {
-    const { username, password } = req.body;
+    const body: unknown = req.body;
+    const { username, password } = isRecord(body) ? body : {};
 
-    if (!username || !password) {
+    if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
       return res.status(400).json({ error: "Username and password are required" });
     }
 
-    if (typeof username !== "string" || !isValidEmail(username)) {
+    if (!isValidEmail(username)) {
       return res.status(400).json({ error: "Username must be a valid email address" });
     }
 
@@ -129,9 +131,10 @@ router.post("/register", async (req: Request, res: Response) => {
 // 2. POST: Log in an existing user and return a JWT token
 router.post("/login", async (req: Request, res: Response) => {
   try {
-    const { username, password } = req.body;
+    const body: unknown = req.body;
+    const { username, password } = isRecord(body) ? body : {};
 
-    if (!username || !password || typeof username !== "string" || typeof password !== "string") {
+    if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
       return res.status(400).json({ error: "Username and password are required" });
     }
 
@@ -177,8 +180,8 @@ router.post("/login", async (req: Request, res: Response) => {
 });
 
 router.post("/refresh", async (req: Request, res: Response) => {
-  const oldToken = req.cookies?.refreshToken;
-  if (!oldToken) return res.status(401).json({ error: "Refresh token missing" });
+  const oldToken: unknown = req.cookies?.refreshToken;
+  if (typeof oldToken !== "string" || !oldToken) return res.status(401).json({ error: "Refresh token missing" });
   try {
     const record = await prisma.refreshToken.findUnique({ where: { tokenHash: refreshHash(oldToken) }, include: { user: true } });
     if (!record || record.expiresAt <= new Date()) {
@@ -201,9 +204,11 @@ router.post("/refresh", async (req: Request, res: Response) => {
 });
 
 router.post("/logout", async (req: Request, res: Response) => {
-  const refreshToken = req.cookies?.refreshToken;
+  const refreshToken: unknown = req.cookies?.refreshToken;
   try {
-    if (refreshToken) await prisma.refreshToken.deleteMany({ where: { tokenHash: refreshHash(refreshToken) } });
+    if (typeof refreshToken === "string" && refreshToken) {
+      await prisma.refreshToken.deleteMany({ where: { tokenHash: refreshHash(refreshToken) } });
+    }
     clearAuthCookies(res);
     return res.json({ message: "Logout successful" });
   }
@@ -216,10 +221,11 @@ router.post("/logout", async (req: Request, res: Response) => {
 // 3. PUT: Change password for the logged-in user
 router.put("/password", verifyToken, async (req: AuthRequest, res: Response) => {
   try {
-    const { oldPassword, newPassword } = req.body;
-    const userId = req.user!.userId;
+    const body: unknown = req.body;
+    const { oldPassword, newPassword } = isRecord(body) ? body : {};
+    const userId = req.user!.userId as string;
 
-    if (!oldPassword || !newPassword) {
+    if (typeof oldPassword !== "string" || typeof newPassword !== "string" || !oldPassword || !newPassword) {
       return res.status(400).json({ error: "Old password and new password are required" });
     }
 
@@ -264,10 +270,11 @@ router.put("/password", verifyToken, async (req: AuthRequest, res: Response) => 
 // 4. DELETE: Delete user account and associated entries, requiring current password
 router.delete("/account", verifyToken, async (req: AuthRequest, res: Response) => {
   try {
-    const { password } = req.body;
-    const userId = req.user!.userId;
+    const body: unknown = req.body;
+    const { password } = isRecord(body) ? body : {};
+    const userId = req.user!.userId as string;
 
-    if (!password) {
+    if (typeof password !== "string" || !password) {
       return res.status(400).json({ error: "Current password is required to delete your account" });
     }
 

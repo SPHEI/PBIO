@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { apiFetch } from "../api";
+import { apiFetch, getErrorMessage, readJson } from "../api";
 
 interface AccountProps {
   setCurrentView: (view: string) => void
@@ -54,7 +54,7 @@ export function Account({ setCurrentView }: AccountProps) {
         body: JSON.stringify({ oldPassword, newPassword }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (response.ok) {
         alert("Password updated successfully! \nPlease log in again.");
@@ -68,11 +68,11 @@ export function Account({ setCurrentView }: AccountProps) {
         setCurrentView("home");
       }
       else {
-        setPasswordStatus({ type: "error", msg: data.error || "Failed to update password" });
+        setPasswordStatus({ type: "error", msg: getErrorMessage(data, "Failed to update password") });
       }
     }
     catch (err) {
-      setPasswordStatus({ type: "error", msg: "Error connecting to server " + err });
+      setPasswordStatus({ type: "error", msg: "Error connecting to server " + String(err) });
     }
   };
 
@@ -89,7 +89,7 @@ export function Account({ setCurrentView }: AccountProps) {
         body: JSON.stringify({ password: deletePassword }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (response.ok) {
         alert("Your account and all associated entries have been deleted.");
@@ -100,12 +100,12 @@ export function Account({ setCurrentView }: AccountProps) {
         setCurrentView("home");
       }
       else {
-        setDeleteStatus({ type: "error", msg: data.error || "Failed to delete account" });
+        setDeleteStatus({ type: "error", msg: getErrorMessage(data, "Failed to delete account") });
         setShowDeleteConfirmModal(false);
       }
     }
     catch (err) {
-      setDeleteStatus({ type: "error", msg: "Error connecting to server " + err });
+      setDeleteStatus({ type: "error", msg: "Error connecting to server " + String(err) });
       setShowDeleteConfirmModal(false);
     }
   };
@@ -129,7 +129,7 @@ export function Account({ setCurrentView }: AccountProps) {
       {/* Change Password Card - Dark Mode */}
       <section style={{ background: "#1e1e1e", padding: "20px", borderRadius: "8px", marginBottom: "2rem", border: "1px solid #333" }}>
         <h3>Change Password</h3>
-        <form onSubmit={handleChangePassword} style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "15px" }}>
+        <form onSubmit={(e) => { void handleChangePassword(e); }} style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "15px" }}>
           <div>
             <label style={{ display: "block", marginBottom: "4px", fontSize: "0.9rem", color: "#bbb" }}>Current Password</label>
             <input
@@ -261,7 +261,7 @@ export function Account({ setCurrentView }: AccountProps) {
             </p>
             <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
               <button
-                onClick={handleDeleteAccount}
+                onClick={() => { void handleDeleteAccount(); }}
                 style={{ flex: 1, padding: "10px", background: "#dc3545", color: "white", border: "none", borderRadius: "4px", cursor: "pointer", fontWeight: "bold" }}
               >
                 Yes, Delete My Account
