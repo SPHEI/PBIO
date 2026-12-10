@@ -1,9 +1,9 @@
-import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
-import prisma from '../config/db';
+import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+import prisma from "../config/db";
 
 export interface AuthRequest extends Request {
-  user?: { userId: string; username: string; admin: boolean };
+  user?: { userId: string, username: string, admin: boolean }
 }
 
 // 1. Verify standard JWT token
@@ -11,17 +11,17 @@ export const verifyToken = (req: AuthRequest, res: Response, next: NextFunction)
   const token = req.cookies?.token;
 
   if (!token) {
-    return res.status(401).json({ error: 'Access token missing or malformed' });
+    return res.status(401).json({ error: "Access token missing or malformed" });
   }
 
-  const secret = process.env.JWT_SECRET || 'fallback_secret_key';
+  const secret = process.env.JWT_SECRET || "fallback_secret_key";
 
   jwt.verify(token, secret, (err: any, decoded: any) => {
     if (err) {
-      return res.status(403).json({ error: 'Invalid or expired token' , relog: true});
+      return res.status(403).json({ error: "Invalid or expired token", relog: true });
     }
 
-    req.user = decoded as { userId: string; username: string; admin: boolean };
+    req.user = decoded as { userId: string, username: string, admin: boolean };
     next();
   });
 };
@@ -29,7 +29,7 @@ export const verifyToken = (req: AuthRequest, res: Response, next: NextFunction)
 // 2. Verify that the authenticated user is an admin
 export const verifyAdmin = async (req: AuthRequest, res: Response, next: NextFunction) => {
   if (!req.user) {
-    return res.status(401).json({ error: 'Unauthorized' });
+    return res.status(401).json({ error: "Unauthorized" });
   }
 
   try {
@@ -39,12 +39,13 @@ export const verifyAdmin = async (req: AuthRequest, res: Response, next: NextFun
     });
 
     if (!dbUser || !dbUser.admin) {
-      return res.status(403).json({ error: 'Access denied: Admin privileges required' });
+      return res.status(403).json({ error: "Access denied: Admin privileges required" });
     }
 
     next();
-  } catch (error) {
-    console.error('Error verifying admin status:', error);
-    res.status(500).json({ error: 'Internal server error' });
+  }
+  catch (error) {
+    console.error("Error verifying admin status:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };

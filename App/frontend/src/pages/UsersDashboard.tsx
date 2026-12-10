@@ -1,30 +1,31 @@
-import { useState, useEffect } from 'react';
-import { apiFetch } from '../api';
+import { useState, useEffect } from "react";
+import { apiFetch } from "../api";
 
 interface UsersDashboardProps {
-  setCurrentView: (view: string) => void;
-  setSelectedUserId: (id: string) => void;
+  setCurrentView: (view: string) => void
+  setSelectedUserId: (id: string) => void
 }
 
 export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashboardProps) {
   const [users, setUsers] = useState<any[]>([]);
-  const currentUsername = localStorage.getItem('username');
+  const currentUsername = localStorage.getItem("username");
 
   const handleGetUsers = async () => {
     try {
-        const response = await apiFetch('/api/users', {
-          method: 'GET',
-          credentials: 'include',
-        });
-        const data = await response.json();
-        if (response.ok) {
-          setUsers(data);
-        } else {
-          alert(data.error || 'An error occurred');
-        }
-      
-    } catch (err) {
-      console.error('Error connecting to server', err);
+      const response = await apiFetch("/api/users", {
+        method: "GET",
+        credentials: "include",
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setUsers(data);
+      }
+      else {
+        alert(data.error || "An error occurred");
+      }
+    }
+    catch (err) {
+      console.error("Error connecting to server", err);
     }
   };
 
@@ -39,18 +40,20 @@ export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashb
 
     try {
       const response = await apiFetch(`/api/users/${userId}`, {
-        method: 'DELETE',
-        credentials: 'include',
+        method: "DELETE",
+        credentials: "include",
       });
       const data = await response.json();
 
       if (response.ok) {
-        alert('User deleted successfully');
-        handleGetUsers(); 
-      } else {
-        alert(data.error || 'Failed to delete user');
+        alert("User deleted successfully");
+        handleGetUsers();
       }
-    } catch (err) {
+      else {
+        alert(data.error || "Failed to delete user");
+      }
+    }
+    catch (err) {
       alert(`Error connecting to server\n ${err}`);
     }
   };
@@ -58,7 +61,7 @@ export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashb
   // Handle viewing a user's entries
   const handleViewUserEntries = (userId: string) => {
     setSelectedUserId(userId);
-    setCurrentView('entries');
+    setCurrentView("entries");
   };
 
   return (
@@ -67,20 +70,20 @@ export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashb
       <button
         onClick={handleGetUsers}
         style={{
-          padding: '10px 15px',
-          background: '#17A2B8',
-          color: 'white',
-          border: 'none',
-          cursor: 'pointer',
-          fontSize: '1rem',
-          borderRadius: '4px',
-          marginBottom: '15px',
+          padding: "10px 15px",
+          background: "#17A2B8",
+          color: "white",
+          border: "none",
+          cursor: "pointer",
+          fontSize: "1rem",
+          borderRadius: "4px",
+          marginBottom: "15px",
         }}
       >
         Refresh
       </button>
 
-      <ul style={{ listStyle: 'none', padding: 0 }}>
+      <ul style={{ listStyle: "none", padding: 0 }}>
         {users.map((user) => {
           const isSelf = user.username === currentUsername;
 
@@ -88,36 +91,42 @@ export function UsersDashboard({ setCurrentView, setSelectedUserId }: UsersDashb
             <li
               key={user.id}
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '12px',
-                borderBottom: '1px solid #eee',
-                marginBottom: '8px',
-                background: '#f9f9f9',
-                borderRadius: '4px',
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "12px",
+                borderBottom: "1px solid #eee",
+                marginBottom: "8px",
+                background: "#f9f9f9",
+                borderRadius: "4px",
               }}
             >
               <div>
-                <strong>{user.username}</strong>{' '}
-                <span style={{ color: '#666', fontSize: '0.85rem' }}>
-                  ({user.admin ? 'Admin' : 'User'} | Created: {new Date(user.createdAt).toLocaleDateString()})
-                  {isSelf && <strong style={{ color: '#007BFF', marginLeft: '6px' }}>(You)</strong>}
+                <strong>{user.username}</strong>
+                {" "}
+                <span style={{ color: "#666", fontSize: "0.85rem" }}>
+                  (
+                  {user.admin ? "Admin" : "User"}
+                  {" "}
+                  | Created:
+                  {new Date(user.createdAt).toLocaleDateString()}
+                  )
+                  {isSelf && <strong style={{ color: "#007BFF", marginLeft: "6px" }}>(You)</strong>}
                 </span>
               </div>
 
               {/* Only show view/delete action buttons if it's NOT the currently logged-in user */}
               {!isSelf && (
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: "flex", gap: "8px" }}>
                   <button
                     onClick={() => handleViewUserEntries(user.id)}
-                    style={{ padding: '6px 12px', background: '#007BFF', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', fontSize: '0.85rem' }}
+                    style={{ padding: "6px 12px", background: "#007BFF", color: "white", border: "none", cursor: "pointer", borderRadius: "4px", fontSize: "0.85rem" }}
                   >
                     View User
                   </button>
                   <button
                     onClick={() => handleDeleteUser(user.id, user.username)}
-                    style={{ padding: '6px 12px', background: '#DC3545', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', fontSize: '0.85rem' }}
+                    style={{ padding: "6px 12px", background: "#DC3545", color: "white", border: "none", cursor: "pointer", borderRadius: "4px", fontSize: "0.85rem" }}
                   >
                     Delete User
                   </button>
