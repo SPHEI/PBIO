@@ -1,0 +1,125 @@
+npm run lint
+
+> app@1.0.0 lint
+> eslint .
+
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\backend\middleware\authMiddleware.ts
+  11:9   error  Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  19:14  error  Unsafe argument of type `any` assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+  19:35  error  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  19:49  error  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\backend\routes\accountRoutes.ts
+   40:15  error  'index' is assigned a value but never used                                                        @typescript-eslint/no-unused-vars
+   80:11  error  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
+   91:44  error  Unsafe argument of type `any` assigned to a parameter of type `string`                            @typescript-eslint/no-unsafe-argument
+  107:46  error  Unsafe argument of type `any` assigned to a parameter of type `string | Buffer<ArrayBufferLike>`  @typescript-eslint/no-unsafe-argument
+  132:11  error  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
+  180:9   error  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
+  183:91  error  Unsafe argument of type `any` assigned to a parameter of type `string`                            @typescript-eslint/no-unsafe-argument
+  204:9   error  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
+  206:94  error  Unsafe argument of type `any` assigned to a parameter of type `string`                            @typescript-eslint/no-unsafe-argument
+  219:11  error  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
+  227:44  error  Unsafe argument of type `any` assigned to a parameter of type `string`                            @typescript-eslint/no-unsafe-argument
+  240:50  error  Unsafe argument of type `any` assigned to a parameter of type `string | Buffer<ArrayBufferLike>`  @typescript-eslint/no-unsafe-argument
+  247:49  error  Unsafe argument of type `any` assigned to a parameter of type `string | Buffer<ArrayBufferLike>`  @typescript-eslint/no-unsafe-argument
+  267:11  error  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
+  283:50  error  Unsafe argument of type `any` assigned to a parameter of type `string | Buffer<ArrayBufferLike>`  @typescript-eslint/no-unsafe-argument
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\backend\routes\adminRoutes.ts
+  1:18  error  'Request' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\backend\routes\entryRoutes.ts
+  10:11  error  Unsafe assignment of an `any` value                                                     @typescript-eslint/no-unsafe-assignment
+  12:36  error  Unsafe argument of type `any` assigned to a parameter of type `string`                  @typescript-eslint/no-unsafe-argument
+  23:7   error  Unsafe assignment of an `any` value                                                     @typescript-eslint/no-unsafe-assignment
+  28:9   error  Unsafe assignment of an `any` value                                                     @typescript-eslint/no-unsafe-assignment
+  30:31  error  Unsafe argument of type `any` assigned to a parameter of type `string | number | Date`  @typescript-eslint/no-unsafe-argument
+  31:9   error  Unsafe assignment of an `any` value                                                     @typescript-eslint/no-unsafe-assignment
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\frontend\src\App.tsx
+  10:23  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value.
+If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+  34:32  error  Unsafe argument of type `any` assigned to a parameter of type `SetStateAction<string>`                                                                                                                                                                                                                                                      @typescript-eslint/no-unsafe-argument
+  34:37  error  Unsafe member access .status on an `any` value                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unsafe-member-access
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\frontend\src\components\Navbar.tsx
+  99:27  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\frontend\src\pages\Account.tsx
+   57:13  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+   71:44  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+   71:54  error  Unsafe member access .error on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+   75:79  error  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `unknown`  @typescript-eslint/restrict-plus-operands
+   92:13  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+  103:42  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+  103:52  error  Unsafe member access .error on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+  108:77  error  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `unknown`  @typescript-eslint/restrict-plus-operands
+  132:24  error  Promise-returning function provided to attribute where a void return was expected                                                                                          @typescript-eslint/no-misused-promises
+  264:25  error  Promise-returning function provided to attribute where a void return was expected                                                                                          @typescript-eslint/no-misused-promises
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\frontend\src\pages\Entries.tsx
+   50:13  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+   53:20  error  Unsafe argument of type `any` assigned to a parameter of type `SetStateAction<Entry[]>`                                                                                    @typescript-eslint/no-unsafe-argument
+   56:34  error  Unsafe member access .error on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+   60:49  error  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `unknown`  @typescript-eslint/restrict-plus-operands
+   66:5   error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator         @typescript-eslint/no-floating-promises
+   96:13  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+  106:9   error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator         @typescript-eslint/no-floating-promises
+  109:34  error  Unsafe member access .error on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+  113:49  error  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `unknown`  @typescript-eslint/restrict-plus-operands
+  132:9   error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator         @typescript-eslint/no-floating-promises
+  135:15  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+  136:30  error  Unsafe member access .error on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+  140:44  error  Invalid type "unknown" of template literal expression                                                                                                                      @typescript-eslint/restrict-template-expressions
+  384:24  error  Promise-returning function provided to attribute where a void return was expected                                                                                          @typescript-eslint/no-misused-promises
+  683:31  error  Promise-returning function provided to attribute where a void return was expected                                                                                          @typescript-eslint/no-misused-promises
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\frontend\src\pages\Login.tsx
+  24:13  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+  28:42  error  Unsafe argument of type `any` assigned to a parameter of type `string`                                                                                                     @typescript-eslint/no-unsafe-argument
+  28:47  error  Unsafe member access .username on an `any` value                                                                                                                           @typescript-eslint/no-unsafe-member-access
+  29:18  error  Unsafe member access .admin on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+  30:41  error  Unsafe argument of type `any` assigned to a parameter of type `string`                                                                                                     @typescript-eslint/no-unsafe-argument
+  30:46  error  Unsafe member access .username on an `any` value                                                                                                                           @typescript-eslint/no-unsafe-member-access
+  33:18  error  Unsafe member access .admin on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+  41:39  error  Unsafe member access .error on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+  45:54  error  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `unknown`  @typescript-eslint/restrict-plus-operands
+  63:22  error  Promise-returning function provided to attribute where a void return was expected                                                                                          @typescript-eslint/no-misused-promises
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\frontend\src\pages\Register.tsx
+  41:13  error  Unsafe assignment of an `any` value                                                                                                                                        @typescript-eslint/no-unsafe-assignment
+  44:61  error  Unsafe member access .userId on an `any` value                                                                                                                             @typescript-eslint/no-unsafe-member-access
+  53:37  error  Unsafe member access .error on an `any` value                                                                                                                              @typescript-eslint/no-unsafe-member-access
+  57:52  error  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `unknown`  @typescript-eslint/restrict-plus-operands
+  75:33  error  Promise-returning function provided to attribute where a void return was expected                                                                                          @typescript-eslint/no-misused-promises
+
+C:\Users\Jaycoube\Desktop\projects\PBIO\App\frontend\src\pages\UsersDashboard.tsx
+   10:38  error  Unexpected any. Specify a different type                                                                                                                            @typescript-eslint/no-explicit-any
+   19:13  error  Unsafe assignment of an `any` value                                                                                                                                 @typescript-eslint/no-unsafe-assignment
+   21:18  error  Unsafe argument of type `any` assigned to a parameter of type `SetStateAction<any[]>`                                                                               @typescript-eslint/no-unsafe-argument
+   24:20  error  Unsafe member access .error on an `any` value                                                                                                                       @typescript-eslint/no-unsafe-member-access
+   33:5   error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+   46:13  error  Unsafe assignment of an `any` value                                                                                                                                 @typescript-eslint/no-unsafe-assignment
+   50:9   error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+   53:20  error  Unsafe member access .error on an `any` value                                                                                                                       @typescript-eslint/no-unsafe-member-access
+   57:45  error  Invalid type "unknown" of template literal expression                                                                                                               @typescript-eslint/restrict-template-expressions
+   71:17  error  Promise-returning function provided to attribute where a void return was expected                                                                                   @typescript-eslint/no-misused-promises
+   88:31  error  Unsafe member access .username on an `any` value                                                                                                                    @typescript-eslint/no-unsafe-member-access
+   92:20  error  Unsafe assignment of an `any` value                                                                                                                                 @typescript-eslint/no-unsafe-assignment
+   92:25  error  Unsafe member access .id on an `any` value                                                                                                                          @typescript-eslint/no-unsafe-member-access
+  105:31  error  Unsafe member access .username on an `any` value                                                                                                                    @typescript-eslint/no-unsafe-member-access
+  109:25  error  Unsafe member access .admin on an `any` value                                                                                                                       @typescript-eslint/no-unsafe-member-access
+  112:29  error  Unsafe argument of type `any` assigned to a parameter of type `string | number | Date`                                                                              @typescript-eslint/no-unsafe-argument
+  112:34  error  Unsafe member access .createdAt on an `any` value                                                                                                                   @typescript-eslint/no-unsafe-member-access
+  122:58  error  Unsafe argument of type `any` assigned to a parameter of type `string`                                                                                              @typescript-eslint/no-unsafe-argument
+  122:63  error  Unsafe member access .id on an `any` value                                                                                                                          @typescript-eslint/no-unsafe-member-access
+  128:29  error  Promise-returning function provided to attribute where a void return was expected                                                                                   @typescript-eslint/no-misused-promises
+  128:53  error  Unsafe argument of type `any` assigned to a parameter of type `string`                                                                                              @typescript-eslint/no-unsafe-argument
+  128:58  error  Unsafe member access .id on an `any` value                                                                                                                          @typescript-eslint/no-unsafe-member-access
+  128:62  error  Unsafe argument of type `any` assigned to a parameter of type `string`                                                                                              @typescript-eslint/no-unsafe-argument
+  128:67  error  Unsafe member access .username on an `any` value                                                                                                                    @typescript-eslint/no-unsafe-member-access
+
+✖ 94 problems (94 errors, 0 warnings)
