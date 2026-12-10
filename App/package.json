@@ -14,7 +14,8 @@
     "test": "vitest --config vitest.config.ts",
     "tests": "vitest run --config vitest.config.ts --reporter=verbose",
     "lint": "eslint .",
-    "lint_fix": "eslint . --fix"
+    "lint_fix": "eslint . --fix",
+    "audit": "npm audit fix && npm audit fix --prefix frontend"
   },
   "keywords": [],
   "author": "",

@@ -83,9 +83,18 @@ Testy pokrywają wszystkie endpointy dostępne na backendzie, z wyjątkiem / ora
 
 Testy wykorzystują symulowaną bazę danych - nie modyfikują bazy danych używanej przez samą aplikację.
 
+# Kontrola Bezpieczeństwa
+Projekt wykorzystuje **ESLint** jako linter oraz ```npm audit``` jako SCA.
+
+Linter można uruchomić za pomocą komendy ```npm run lint```. Za pomocą ```npm run lint_fix``` można również automatycznie naprawić proste problemy. Linter analizuje wszystkie pliki źródłowe na frontendzie jak i na backendzie. Nie analizuje on plików testowych.
+
+SCA można uruchomić za pomocą ```npm run audit```. SCA analizuje biblioteki używane przez frontend i backend.
+
+Oba narzędzia są automatycznie uruchamiane w ramach CI po każdym commicie/pull requeście.
+
 # Ciągła Integracja (CI)
 Projekt wykorzystuje **Github Actions** do automatycznego testowania projektu przy każdym push/pull requeście.
 
 Plik z konfiguracją znajduje się w folderze ```.github/workflows```.
 
-Po każdym push/pull requeście narzędzie tworzy środowisko testowe, instaluje zależności, tworzy certyfikaty przy użyciu mkcert, po czym wykonuje testy.
+Po każdym push/pull requeście narzędzie tworzy środowisko testowe, instaluje zależności, tworzy certyfikaty przy użyciu mkcert, wykonuje analizę ESLint, wykonuje audyt npm, po czym wykonuje testy.

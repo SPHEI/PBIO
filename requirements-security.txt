@@ -1,0 +1,9 @@
+Linter:
+	ESLint: 10.16.0
+		eslint/js: 10.0.1
+		stylistic/eslint-plugin: 6.1.0
+		eslint-plugin-security: 4.2.1
+		typescript-eslint: 8.75.0
+
+SCA:
+	npm: 11.3.0 
