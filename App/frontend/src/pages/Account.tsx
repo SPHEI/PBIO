@@ -20,20 +20,8 @@ export function Account({ setCurrentView }: AccountProps) {
     setPasswordStatus(null);
 
     // Password validation rules
-    if (newPassword.length < 6) {
-      setPasswordStatus({ type: "error", msg: "New password must be at least 6 characters long" });
-      return;
-    }
-    if (!/[A-Z]/.test(newPassword)) {
-      setPasswordStatus({ type: "error", msg: "New password must contain at least 1 uppercase letter" });
-      return;
-    }
-    if (!/[0-9]/.test(newPassword)) {
-      setPasswordStatus({ type: "error", msg: "New password must contain at least 1 number" });
-      return;
-    }
-    if (!/[^A-Za-z0-9]/.test(newPassword)) {
-      setPasswordStatus({ type: "error", msg: "New password must contain at least 1 special symbol" });
+    if (newPassword.length < 8) {
+      setPasswordStatus({ type: "error", msg: "New password must be at least 8 characters long" });
       return;
     }
     if (newPassword !== confirmNewPassword) {
