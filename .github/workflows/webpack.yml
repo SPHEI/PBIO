@@ -54,5 +54,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Run linter
+        run: npm run lint_fix
+
+      - name: Run audit
+        run: npm audit fix
+
       - name: Run tests
         run: npm run tests
